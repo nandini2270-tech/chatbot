@@ -35,7 +35,7 @@ export function ChatInterface() {
   }, []);
 
   useEffect(() => {
-    if (messages.length > 0) {
+    if (messages.length > initialMessages.length) {
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(messages));
       } catch (error) {
@@ -62,7 +62,7 @@ export function ChatInterface() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex-1">
+      <div className="flex-1 overflow-y-auto">
         <ChatMessages messages={messages} isLoading={isLoading} />
       </div>
       <div className="p-4 bg-card border-t">
