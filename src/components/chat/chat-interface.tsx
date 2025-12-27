@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Message } from "@/lib/types";
 import { getResponse } from "@/app/actions";
 import { ChatMessages } from "./chat-messages";
@@ -14,9 +14,35 @@ const initialMessages: Message[] = [
   },
 ];
 
+const LOCAL_STORAGE_KEY = 'chat-history';
+
 export function ChatInterface() {
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const storedMessages = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (storedMessages) {
+        setMessages(JSON.parse(storedMessages));
+      } else {
+        setMessages(initialMessages);
+      }
+    } catch (error) {
+      console.error("Failed to read from local storage", error);
+      setMessages(initialMessages);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(messages));
+      } catch (error) {
+        console.error("Failed to save to local storage", error);
+      }
+    }
+  }, [messages]);
 
   const handleSendMessage = async (userMessage: string) => {
     setIsLoading(true);
@@ -25,7 +51,8 @@ export function ChatInterface() {
       role: 'user',
       content: userMessage,
     };
-    setMessages((prev) => [...prev, newUserMessage]);
+    const updatedMessages = [...messages, newUserMessage];
+    setMessages(updatedMessages);
 
     const botResponse = await getResponse(userMessage);
     
